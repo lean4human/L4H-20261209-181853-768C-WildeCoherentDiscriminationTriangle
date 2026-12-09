@@ -24,6 +24,30 @@
           "value": "若三角不等式成立，经由一个中间信道的两项判别偏差之和，就能控制起点与终点信道间的相干判别偏差。量子比特情形在最小的非平凡输入和输出维数检验这一界。"
         }
       },
+      "review": {
+        "boundary_cases": "Channels may repeat. Kraus slots may be zero. One-dimensional strategy systems are legal. An empty reference or ancilla cannot supply a unit vector or a designated basis point respectively.",
+        "correspondence": {
+          "conclusion": "Every normalized qubit channel triple satisfies the non-strict inequality for 1–3 versus the sum for 1–2 and 2–3.",
+          "correspondence": "The five anchored clauses cover the bias, the normalized channel domain and isometry, the Bell-projected probability, the strategy supremum and the universal inequality.",
+          "definitions": "Section II, PDF page 3, gives the Kraus extension, uncomputation and success probability in Eq. (17), and the strategy supremum in Eq. (18). Appendix A, Eqs. (30)–(31), gives the branch expansion.",
+          "hypotheses": "The channels are CPTP with common complex qubit input and output. Strategies use a finite reference and pointed ancilla, a norm-one input and a unitary on the prover registers.",
+          "reviewer": "site-review-aHQo6xz8I_OHRbTiFoaONY1W5BjnN1LJ54RhRWqxfE0",
+          "scope": "The registered statement is the qubit triangle condition necessary for the paper’s general metric question. A counterexample in that dimension answers the metric question negatively.",
+          "source_statement": "Wilde’s arXiv:2001.02668v1, PDF page 5, Section VI, final paragraph, asks whether the coherent success probability minus one half is a metric on quantum channels."
+        },
+        "dependencies": "The frozen target imports Mathlib and uses finite complex matrices and sums, unitary matrices, complex norm and real supremum. The upstream refutation is a proof-only citation.",
+        "domains": "The channel input and output have respective bases Fin 2. Kraus indices range over four slots, and strategy reference and ancillary indices range over finite bases.",
+        "evidence": {
+          "audit_sha256": "ac1ae9e8977c9a1f04e1837455c429bd64407f6412536851ad8b1bd34d0463d3",
+          "owner_pull_request": 1,
+          "proposal_sha256": "3d2e1ad0652bb024147482f4e141f87bc32a2ef84acd6028efdb333f030b2f66"
+        },
+        "nonvacuity": "A padded identity is a normalized channel. Singleton auxiliary and reference systems, a basis-state input and the identity unitary give an admissible strategy. Probabilities are bounded by one.",
+        "preparer": "site-publication-6ce0acb4617a84fc25f80ef147615cab73d5debd",
+        "reviewer": "site-review-aHQo6xz8I_OHRbTiFoaONY1W5BjnN1LJ54RhRWqxfE0",
+        "source_sha256": "d2b705bd9bfea235135aeb0888f98cbbbfda3bfdec4e5a32ff08034bf5efe70d",
+        "target_digest": "eaff8baf819081d4b7d513caac20b92a7405e9c722cedecd91fc08847e1d6ba1"
+      },
       "source": {
         "authors": [
           "Mark M. Wilde"
@@ -34,7 +58,7 @@
         "revision": "6ce0acb4617a84fc25f80ef147615cab73d5debd",
         "sha256": "d2b705bd9bfea235135aeb0888f98cbbbfda3bfdec4e5a32ff08034bf5efe70d"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "eaff8baf819081d4b7d513caac20b92a7405e9c722cedecd91fc08847e1d6ba1"
     }
   }
