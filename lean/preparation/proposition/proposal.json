@@ -1,0 +1,99 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For qubit channels $\\mathcal N,\\mathcal M$, let $p_s^{\\mathrm{coh}}(\\mathcal N,\\mathcal M)$ be the optimal success probability in Wilde’s coherent channel discrimination protocol, and set $d(\\mathcal N,\\mathcal M)=p_s^{\\mathrm{coh}}(\\mathcal N,\\mathcal M)-\\tfrac12$.",
+      "id": "coherent-bias",
+      "lean_fragment": "    WildeCoherentTriangle.coherentValue K1 K3 - 1/2 ≤\n      (WildeCoherentTriangle.coherentValue K1 K2 - 1/2) +\n      (WildeCoherentTriangle.coherentValue K2 K3 - 1/2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each channel has a two-dimensional complex input and a two-dimensional complex output and is completely positive and trace preserving. Use four Kraus matrices $K_0,\\ldots,K_3\\in M_2(\\mathbb C)$ with $\\sum_{k=0}^3 K_k^\\dagger K_k=I_2$, allowing zero matrices. The corresponding isometry $U$ maps $|a\\rangle$ to $\\sum_{b,k}(K_k)_{ba}|b\\rangle|k\\rangle$.",
+      "id": "kraus-channels-and-extension",
+      "lean_fragment": "def WildeCoherentTriangle.IsKrausChannel\n    (K : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) : Prop :=\n  ∑ k, (K k)ᴴ * K k = 1\n\n/-- Kraus isometry tensored with the identity on the reference system. -/\nnoncomputable def WildeCoherentTriangle.extend {R : Type}\n    (K : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ)\n    (ψ : R × Fin 2 → ℂ) : R × Fin 2 × Fin 4 → ℂ :=\n  fun x => ∑ a, K x.2.2 x.2.1 a * ψ (x.1, a)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a pair with isometries $U_0,U_1$, use a unit vector $|\\psi\\rangle_{RA}$, an auxiliary system $E'$ initialized in a distinguished basis state $|0\\rangle_{E'}$, a flag qubit $F$ initialized in $|0\\rangle_F$, and a unitary $V$ on $RBE'F$. With identities on the other factors understood, define\n$$\\alpha_i=\\langle i|_F U_i^\\dagger V U_i\\bigl(|\\psi\\rangle_{RA}\\otimes |0\\rangle_{E'}\\otimes |0\\rangle_F\\bigr),\\qquad i\\in\\{0,1\\}.$$\nThe verifier’s environment is untouched by $V$. Equation (17) gives $\\tfrac14\\|\\alpha_0+\\alpha_1\\|_2^2$, and Eq. (18) takes its supremum over all finite reference and auxiliary systems and all such strategies. The value is independent of the chosen Kraus representations by the isometric-extension argument following Eq. (17).",
+      "id": "strategy-amplitudes-and-success",
+      "lean_fragment": "private noncomputable def WildeCoherentTriangle.amplitude {R E : Type}\n    [Fintype R] [Fintype E]\n    (K : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) (ψ : R × Fin 2 → ℂ)\n    (V : Matrix (R × Fin 2 × E × Fin 2) (R × Fin 2 × E × Fin 2) ℂ)\n    (e0 : E) (f : Fin 2) : R × Fin 2 × E → ℂ :=\n  fun x => ∑ b, ∑ k, conj (K k b x.2.1) *\n    (∑ y : R × Fin 2 × E × Fin 2,\n      V (x.1, b, x.2.2, f) y *\n        (if y.2.2.1 = e0 ∧ y.2.2.2 = 0 then\n          WildeCoherentTriangle.extend K ψ (y.1, y.2.1, k) else 0))\n\n/-- Equation (17), with the plus-state preparation and the Bell projection. -/\nnoncomputable def WildeCoherentTriangle.successProbability {R E : Type}\n    [Fintype R] [Fintype E] [DecidableEq R] [DecidableEq E]\n    (K0 K1 : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) (ψ : R × Fin 2 → ℂ)\n    (V : Matrix.unitaryGroup (R × Fin 2 × E × Fin 2) ℂ) (e0 : E) : ℝ :=\n  (1 / 4 : ℝ) * ∑ x : R × Fin 2 × E,\n    ‖WildeCoherentTriangle.amplitude K0 ψ V.val e0 0 x +\n      WildeCoherentTriangle.amplitude K1 ψ V.val e0 1 x‖ ^ 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The verifier’s environment is untouched by $V$. Equation (17) gives $\\tfrac14\\|\\alpha_0+\\alpha_1\\|_2^2$, and Eq. (18) takes its supremum over all finite reference and auxiliary systems and all such strategies. The value is independent of the chosen Kraus representations by the isometric-extension argument following Eq. (17).",
+      "id": "strategy-supremum",
+      "lean_fragment": "/-- Equation (18), optimized over finite reference and pointed ancillary systems. -/\nnoncomputable def WildeCoherentTriangle.coherentValue\n    (K0 K1 : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=\n  sSup {p : ℝ | ∃ (R E : Type) (_ : Fintype R) (_ : Fintype E)\n    (_ : DecidableEq R) (_ : DecidableEq E) (e0 : E)\n    (ψ : R × Fin 2 → ℂ) (V : Matrix.unitaryGroup (R × Fin 2 × E × Fin 2) ℂ),\n    (∑ x, ‖ψ x‖ ^ 2) = 1 ∧ p = WildeCoherentTriangle.successProbability K0 K1 ψ V e0}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does every triple of qubit channels $\\mathcal N_1,\\mathcal N_2,\\mathcal N_3$ satisfy\n$$d(\\mathcal N_1,\\mathcal N_3)\\le d(\\mathcal N_1,\\mathcal N_2)+d(\\mathcal N_2,\\mathcal N_3)?$$\nThis inequality is necessary for $d$ to be a metric on quantum channels, as asked in §VI.",
+      "id": "universal-triangle",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ K1 K2 K3 : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ,\n    WildeCoherentTriangle.IsKrausChannel K1 →\n    WildeCoherentTriangle.IsKrausChannel K2 →\n    WildeCoherentTriangle.IsKrausChannel K3 →\n    WildeCoherentTriangle.coherentValue K1 K3 - 1/2 ≤\n      (WildeCoherentTriangle.coherentValue K1 K2 - 1/2) +\n      (WildeCoherentTriangle.coherentValue K2 K3 - 1/2)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-6ce0acb4617a84fc25f80ef147615cab73d5debd",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition states the universal triangle inequality on qubit channels, represented by normalized Kraus families and Wilde’s strategy supremum.",
+      "credit": "Mark M. Wilde posed the metric question in the 2020 preprint, Section VI. TrureTuring later supplied the qubit triangle refutation using three replacement channels at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+      "motivation": "A triangle inequality would control the coherent discrimination bias by the sum of the two biases along an intermediate channel. Qubits provide the smallest nontrivial input and output dimensions.",
+      "statement": "For qubit channels $\\mathcal N,\\mathcal M$, let $p_s^{\\mathrm{coh}}(\\mathcal N,\\mathcal M)$ be the optimal success probability in Wilde’s coherent channel discrimination protocol, and set $d(\\mathcal N,\\mathcal M)=p_s^{\\mathrm{coh}}(\\mathcal N,\\mathcal M)-\\tfrac12$.\n\nDoes every triple of qubit channels $\\mathcal N_1,\\mathcal N_2,\\mathcal N_3$ satisfy\n$$d(\\mathcal N_1,\\mathcal N_3)\\le d(\\mathcal N_1,\\mathcal N_2)+d(\\mathcal N_2,\\mathcal N_3)?$$\nThis inequality is necessary for $d$ to be a metric on quantum channels, as asked in §VI.",
+      "title": "Wilde’s coherent channel discrimination bias: the qubit triangle inequality"
+    },
+    "zh": {
+      "contribution": "冻结命题用满足归一化条件的 Kraus 族表示量子比特信道，并以 Wilde 的相干判别策略优化值定义偏差，陈述全称三角不等式。",
+      "credit": "Mark M. Wilde 在 2020 年预印本第 VI 节提出度量问题。TrureTuring 用三个量子比特替换信道否证所需的三角不等式，引用提交为 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5。",
+      "motivation": "若三角不等式成立，经由中间信道的两项相干判别偏差之和就能控制两端信道之间的偏差。量子比特给出最小的非平凡输入和输出维数。",
+      "statement": "对量子比特信道 $\\mathcal N,\\mathcal M$，令 $p_s^{\\mathrm{coh}}(\\mathcal N,\\mathcal M)$ 为 Wilde 的相干信道判别协议中的最优成功概率，并置 $d(\\mathcal N,\\mathcal M)=p_s^{\\mathrm{coh}}(\\mathcal N,\\mathcal M)-\\tfrac12$。\n\n对任意三个量子比特信道 $\\mathcal N_1,\\mathcal N_2,\\mathcal N_3$，是否都有\n$$d(\\mathcal N_1,\\mathcal N_3)\\le d(\\mathcal N_1,\\mathcal N_2)+d(\\mathcal N_2,\\mathcal N_3)?$$\n这是第 VI 节所问的 $d$ 能否成为量子信道上的度量的必要条件。",
+      "title": "Wilde 的相干量子信道判别偏差在量子比特信道上的三角不等式"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-181853-768C-WildeCoherentDiscriminationTriangle",
+  "review_scope": {
+    "boundary_cases": "Channels may repeat. Kraus slots may be zero. One-dimensional strategy systems are legal. An empty reference or ancilla cannot supply a unit vector or a designated basis point respectively.",
+    "correspondence": {
+      "conclusion": "Every normalized qubit channel triple satisfies the non-strict inequality for 1–3 versus the sum for 1–2 and 2–3.",
+      "correspondence": "The five anchored clauses cover the bias, the normalized channel domain and isometry, the Bell-projected probability, the strategy supremum and the universal inequality.",
+      "definitions": "Section II, PDF page 3, gives the Kraus extension, uncomputation and success probability in Eq. (17), and the strategy supremum in Eq. (18). Appendix A, Eqs. (30)–(31), gives the branch expansion.",
+      "hypotheses": "The channels are CPTP with common complex qubit input and output. Strategies use a finite reference and pointed ancilla, a norm-one input and a unitary on the prover registers.",
+      "reviewer": "site-review-aHQo6xz8I_OHRbTiFoaONY1W5BjnN1LJ54RhRWqxfE0",
+      "scope": "The registered statement is the qubit triangle condition necessary for the paper’s general metric question. A counterexample in that dimension answers the metric question negatively.",
+      "source_statement": "Wilde’s arXiv:2001.02668v1, PDF page 5, Section VI, final paragraph, asks whether the coherent success probability minus one half is a metric on quantum channels."
+    },
+    "dependencies": "The frozen target imports Mathlib and uses finite complex matrices and sums, unitary matrices, complex norm and real supremum. The upstream refutation is a proof-only citation.",
+    "domains": "The channel input and output have respective bases Fin 2. Kraus indices range over four slots, and strategy reference and ancillary indices range over finite bases.",
+    "nonvacuity": "A padded identity is a normalized channel. Singleton auxiliary and reference systems, a basis-state input and the identity unitary give an admissible strategy. Probabilities are bounded by one.",
+    "preparer": "site-publication-6ce0acb4617a84fc25f80ef147615cab73d5debd",
+    "reviewer": "site-review-aHQo6xz8I_OHRbTiFoaONY1W5BjnN1LJ54RhRWqxfE0",
+    "source_sha256": "d2b705bd9bfea235135aeb0888f98cbbbfda3bfdec4e5a32ff08034bf5efe70d",
+    "target_digest": "eaff8baf819081d4b7d513caac20b92a7405e9c722cedecd91fc08847e1d6ba1"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Mark M. Wilde"
+    ],
+    "locator": "arXiv:2001.02668v1, PDF p. 5, §VI (Conclusion), final paragraph, the sentence beginning “An intriguing open question”. The protocol and the supremum are in §II, PDF p. 3, Eqs. (17)–(18).",
+    "path": "README.md",
+    "prior_credit": "Wilde posed the metric question in §VI of the fixed 2020 preprint. The TrureTuring declaration D5.S3.Quantum.QuantumChannels.CoherentDiscriminationTriangleRefutation.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 refutes the qubit triangle inequality using three qubit replacement channels, thereby answering the metric question in the negative.",
+    "revision": "6ce0acb4617a84fc25f80ef147615cab73d5debd",
+    "sha256": "d2b705bd9bfea235135aeb0888f98cbbbfda3bfdec4e5a32ff08034bf5efe70d"
+  },
+  "source_digest": "d2b705bd9bfea235135aeb0888f98cbbbfda3bfdec4e5a32ff08034bf5efe70d",
+  "sources": {
+    "README.md": {
+      "sha256": "d2b705bd9bfea235135aeb0888f98cbbbfda3bfdec4e5a32ff08034bf5efe70d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators ComplexConjugate\nopen _root_.Matrix\n\n/-- Trace preservation for a qubit channel specified by four Kraus operators. -/\ndef WildeCoherentTriangle.IsKrausChannel\n    (K : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) : Prop :=\n  ∑ k, (K k)ᴴ * K k = 1\n\n/-- Kraus isometry tensored with the identity on the reference system. -/\nnoncomputable def WildeCoherentTriangle.extend {R : Type}\n    (K : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ)\n    (ψ : R × Fin 2 → ℂ) : R × Fin 2 × Fin 4 → ℂ :=\n  fun x => ∑ a, K x.2.2 x.2.1 a * ψ (x.1, a)\n\nopen Classical in\nprivate noncomputable def WildeCoherentTriangle.amplitude {R E : Type}\n    [Fintype R] [Fintype E]\n    (K : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) (ψ : R × Fin 2 → ℂ)\n    (V : Matrix (R × Fin 2 × E × Fin 2) (R × Fin 2 × E × Fin 2) ℂ)\n    (e0 : E) (f : Fin 2) : R × Fin 2 × E → ℂ :=\n  fun x => ∑ b, ∑ k, conj (K k b x.2.1) *\n    (∑ y : R × Fin 2 × E × Fin 2,\n      V (x.1, b, x.2.2, f) y *\n        (if y.2.2.1 = e0 ∧ y.2.2.2 = 0 then\n          WildeCoherentTriangle.extend K ψ (y.1, y.2.1, k) else 0))\n\n/-- Equation (17), with the plus-state preparation and the Bell projection. -/\nnoncomputable def WildeCoherentTriangle.successProbability {R E : Type}\n    [Fintype R] [Fintype E] [DecidableEq R] [DecidableEq E]\n    (K0 K1 : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) (ψ : R × Fin 2 → ℂ)\n    (V : Matrix.unitaryGroup (R × Fin 2 × E × Fin 2) ℂ) (e0 : E) : ℝ :=\n  (1 / 4 : ℝ) * ∑ x : R × Fin 2 × E,\n    ‖WildeCoherentTriangle.amplitude K0 ψ V.val e0 0 x +\n      WildeCoherentTriangle.amplitude K1 ψ V.val e0 1 x‖ ^ 2\n\n/-- Equation (18), optimized over finite reference and pointed ancillary systems. -/\nnoncomputable def WildeCoherentTriangle.coherentValue\n    (K0 K1 : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=\n  sSup {p : ℝ | ∃ (R E : Type) (_ : Fintype R) (_ : Fintype E)\n    (_ : DecidableEq R) (_ : DecidableEq E) (e0 : E)\n    (ψ : R × Fin 2 → ℂ) (V : Matrix.unitaryGroup (R × Fin 2 × E × Fin 2) ℂ),\n    (∑ x, ‖ψ x‖ ^ 2) = 1 ∧ p = WildeCoherentTriangle.successProbability K0 K1 ψ V e0}\n\n/-- The qubit triangle inequality required by Wilde's metric question in Section VI. -/\ndef wishpool_target_prop : Prop :=\n  ∀ K1 K2 K3 : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ,\n    WildeCoherentTriangle.IsKrausChannel K1 →\n    WildeCoherentTriangle.IsKrausChannel K2 →\n    WildeCoherentTriangle.IsKrausChannel K3 →\n    WildeCoherentTriangle.coherentValue K1 K3 - 1/2 ≤\n      (WildeCoherentTriangle.coherentValue K1 K2 - 1/2) +\n      (WildeCoherentTriangle.coherentValue K2 K3 - 1/2)\n",
+    "state": "preparing",
+    "target_digest": "eaff8baf819081d4b7d513caac20b92a7405e9c722cedecd91fc08847e1d6ba1"
+  },
+  "target_id": "proposition"
+}
