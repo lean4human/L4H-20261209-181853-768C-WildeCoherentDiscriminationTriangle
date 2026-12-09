@@ -9,5 +9,33 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-181853-768C-WildeCoherentDiscriminationTriangle",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For qubit channels $\\mathcal N,\\mathcal M$, let $p_s^{\\mathrm{coh}}(\\mathcal N,\\mathcal M)$ be the optimal success probability in Wilde’s coherent channel discrimination protocol, and set $d(\\mathcal N,\\mathcal M)=p_s^{\\mathrm{coh}}(\\mathcal N,\\mathcal M)-\\tfrac12$.\n\nDoes every triple of qubit channels $\\mathcal N_1,\\mathcal N_2,\\mathcal N_3$ satisfy\n$$d(\\mathcal N_1,\\mathcal N_3)\\le d(\\mathcal N_1,\\mathcal N_2)+d(\\mathcal N_2,\\mathcal N_3)?$$\nThis inequality is necessary for $d$ to be a metric on quantum channels, as asked in §VI.",
+          "title": "Wilde’s coherent channel discrimination bias: the qubit triangle inequality",
+          "value": "A triangle inequality would bound the coherent discrimination bias between two channels by the sum of the biases along an intermediate channel. The qubit case tests this bound in the smallest nontrivial input and output dimensions."
+        },
+        "zh": {
+          "statement": "对量子比特信道 $\\mathcal N,\\mathcal M$，令 $p_s^{\\mathrm{coh}}(\\mathcal N,\\mathcal M)$ 为 Wilde 的相干信道判别协议中的最优成功概率，并置 $d(\\mathcal N,\\mathcal M)=p_s^{\\mathrm{coh}}(\\mathcal N,\\mathcal M)-\\tfrac12$。\n\n对任意三个量子比特信道 $\\mathcal N_1,\\mathcal N_2,\\mathcal N_3$，是否都有\n$$d(\\mathcal N_1,\\mathcal N_3)\\le d(\\mathcal N_1,\\mathcal N_2)+d(\\mathcal N_2,\\mathcal N_3)?$$\n这是第 VI 节所问的 $d$ 能否成为量子信道上的度量的必要条件。",
+          "title": "Wilde 的相干量子信道判别偏差在量子比特信道上的三角不等式",
+          "value": "若三角不等式成立，经由一个中间信道的两项判别偏差之和，就能控制起点与终点信道间的相干判别偏差。量子比特情形在最小的非平凡输入和输出维数检验这一界。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Mark M. Wilde"
+        ],
+        "locator": "arXiv:2001.02668v1, PDF p. 5, §VI (Conclusion), final paragraph, the sentence beginning “An intriguing open question”. The protocol and the supremum are in §II, PDF p. 3, Eqs. (17)–(18).",
+        "path": "README.md",
+        "prior_credit": "Wilde posed the metric question in §VI of the fixed 2020 preprint. The TrureTuring declaration D5.S3.Quantum.QuantumChannels.CoherentDiscriminationTriangleRefutation.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 refutes the qubit triangle inequality using three qubit replacement channels, thereby answering the metric question in the negative.",
+        "revision": "6ce0acb4617a84fc25f80ef147615cab73d5debd",
+        "sha256": "d2b705bd9bfea235135aeb0888f98cbbbfda3bfdec4e5a32ff08034bf5efe70d"
+      },
+      "state": "preparing",
+      "target_digest": "eaff8baf819081d4b7d513caac20b92a7405e9c722cedecd91fc08847e1d6ba1"
+    }
+  }
 }
